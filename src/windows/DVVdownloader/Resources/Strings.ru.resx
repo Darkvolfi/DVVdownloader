@@ -127,4 +127,10 @@
   <data name="ClearHistoryConfirm" xml:space="preserve"><value>Очистить историю загрузок? (Скачанные файлы не будут удалены.)</value></data>
   <data name="SupportTitle" xml:space="preserve"><value>Поддержка и связь</value></data>
   <data name="SupportDesc" xml:space="preserve"><value>Вопросы, сообщения об ошибках или претензии по авторским правам? Напишите нам:</value></data>
+  <data name="Yes" xml:space="preserve">
+    <value>Да</value>
+  </data>
+  <data name="No" xml:space="preserve">
+    <value>Нет</value>
+  </data>
 </root>

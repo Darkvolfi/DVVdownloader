@@ -1,0 +1,721 @@
+<Window xmlns="https://github.com/avaloniaui"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+        xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+        xmlns:conv="using:DVVdownloader.Converters"
+        xmlns:vm="using:DVVdownloader.ViewModels"
+        xmlns:l="using:DVVdownloader.Localization"
+        mc:Ignorable="d"
+        x:Class="DVVdownloader.MainWindow"
+        x:DataType="vm:MainViewModel"
+        Title="{l:Loc WindowTitle}"
+        Icon="avares://DVVdownloader/Assets/logo.png"
+        Height="780" Width="1180"
+        MinHeight="600" MinWidth="900"
+        WindowStartupLocation="CenterScreen"
+        Background="{StaticResource BrushBackground}">
+
+    <Window.Resources>
+        <conv:TabToBooleanConverter x:Key="TabToBool" />
+        <conv:InverseBooleanConverter x:Key="InvBool" />
+        <conv:CountToBooleanConverter x:Key="CountToBool" />
+        <conv:InverseCountToBooleanConverter x:Key="InvCountToBool" />
+        <conv:StatusToBrushConverter x:Key="StatusToBrush" />
+        <conv:ImageUrlToBitmapConverter x:Key="ImageUrlToBitmap" />
+    </Window.Resources>
+
+    <!-- Ana Pencere Çerçevesi -->
+    <Border BorderBrush="{StaticResource BrushCardBorder}" BorderThickness="1">
+        <Grid>
+            <Grid.RowDefinitions>
+                <RowDefinition Height="40" />
+                <!-- Özel Başlık Çubuğu -->
+                <RowDefinition Height="*" />
+                <!-- Ana İçerik -->
+            </Grid.RowDefinitions>
+
+            <!-- 1. ÜST ŞERİT: logo ve sürüm. Linux'ta pencere başlığını ve düğmelerini masaüstü çizer -->
+            <Grid Grid.Row="0" Background="{StaticResource BrushSidebar}">
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="Auto" />
+                    <ColumnDefinition Width="*" />
+                    <ColumnDefinition Width="Auto" />
+                </Grid.ColumnDefinitions>
+
+                <!-- Logo & Uygulama Başlığı -->
+                <StackPanel Grid.Column="0" Orientation="Horizontal" VerticalAlignment="Center" Margin="16,0,0,0">
+                    <Image Source="avares://DVVdownloader/Assets/logo.png" Width="26" Height="26" Margin="0,0,10,0" />
+                    <TextBlock Text="DVVdownloader" FontWeight="Bold" FontSize="14" Foreground="{StaticResource BrushTextPrimary}" VerticalAlignment="Center" />
+                    <Border Background="{StaticResource BrushCardSurface}" CornerRadius="4" Padding="6,2" Margin="10,0,0,0">
+                        <TextBlock Text="{l:Loc VersionBadge}" FontSize="10" Foreground="{StaticResource BrushPrimaryAccent}" FontWeight="SemiBold" />
+                    </Border>
+                </StackPanel>
+            </Grid>
+
+            <!-- 2. ANA DÜZEN (Sol Menü + Sağ İçerik) -->
+            <Grid Grid.Row="1">
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="220" />
+                    <!-- Sol Yan Menü -->
+                    <ColumnDefinition Width="*" />
+                    <!-- Sağ Dinamik İçerik -->
+                </Grid.ColumnDefinitions>
+
+                <!-- SOL YAN MENÜ -->
+                <Border Grid.Column="0" Background="{StaticResource BrushSidebar}" BorderBrush="{StaticResource BrushCardBorder}" BorderThickness="0,0,1,0">
+                    <Grid>
+                        <Grid.RowDefinitions>
+                            <RowDefinition Height="Auto" />
+                            <RowDefinition Height="*" />
+                            <RowDefinition Height="Auto" />
+                        </Grid.RowDefinitions>
+
+                        <!-- Navigasyon Butonları -->
+                        <StackPanel Grid.Row="0" Margin="8,16,8,0">
+                            <!-- [0] Ana Sayfa & Analiz -->
+                            <RadioButton Classes="nav"
+                                         GroupName="SidebarNav"
+                                         IsChecked="{Binding SelectedTab, Mode=TwoWay, Converter={StaticResource TabToBool}, ConverterParameter=0}"
+                                         Command="{Binding SelectTabCommand}" CommandParameter="0">
+                                <StackPanel Orientation="Horizontal">
+                                    <TextBlock Text="🔍" Margin="0,0,10,0" FontSize="14" />
+                                    <TextBlock Text="{l:Loc NavDownload}" VerticalAlignment="Center" />
+                                </StackPanel>
+                            </RadioButton>
+
+                            <!-- [1] İndirme Kuyruğu -->
+                            <RadioButton Classes="nav"
+                                         GroupName="SidebarNav"
+                                         IsChecked="{Binding SelectedTab, Mode=TwoWay, Converter={StaticResource TabToBool}, ConverterParameter=1}"
+                                         Command="{Binding SelectTabCommand}" CommandParameter="1">
+                                <Grid>
+                                    <StackPanel Orientation="Horizontal" HorizontalAlignment="Left">
+                                        <TextBlock Text="⏳" Margin="0,0,10,0" FontSize="14" />
+                                        <TextBlock Text="{l:Loc NavQueue}" VerticalAlignment="Center" />
+                                    </StackPanel>
+                                    <!-- Sayaç Rozeti -->
+                                    <Border HorizontalAlignment="Right" VerticalAlignment="Center" Background="{StaticResource BrushPrimaryAccentDark}"
+                                            CornerRadius="10" Padding="7,1" MinWidth="22"
+                                            IsVisible="{Binding ActiveDownloadsCount, Converter={StaticResource CountToBool}}">
+                                        <TextBlock Text="{Binding ActiveDownloadsCount}" FontSize="11" Foreground="{StaticResource BrushPrimaryAccent}" FontWeight="Bold" HorizontalAlignment="Center" />
+                                    </Border>
+                                </Grid>
+                            </RadioButton>
+
+                            <!-- [2] Tamamlananlar (Geçmiş) -->
+                            <RadioButton Classes="nav"
+                                         GroupName="SidebarNav"
+                                         IsChecked="{Binding SelectedTab, Mode=TwoWay, Converter={StaticResource TabToBool}, ConverterParameter=2}"
+                                         Command="{Binding SelectTabCommand}" CommandParameter="2">
+                                <StackPanel Orientation="Horizontal">
+                                    <TextBlock Text="📁" Margin="0,0,10,0" FontSize="14" />
+                                    <TextBlock Text="{l:Loc NavCompleted}" VerticalAlignment="Center" />
+                                </StackPanel>
+                            </RadioButton>
+
+                            <!-- [3] Ayarlar -->
+                            <RadioButton Classes="nav"
+                                         GroupName="SidebarNav"
+                                         IsChecked="{Binding SelectedTab, Mode=TwoWay, Converter={StaticResource TabToBool}, ConverterParameter=3}"
+                                         Command="{Binding SelectTabCommand}" CommandParameter="3">
+                                <StackPanel Orientation="Horizontal">
+                                    <TextBlock Text="⚙️" Margin="0,0,10,0" FontSize="14" />
+                                    <TextBlock Text="{l:Loc NavSettings}" VerticalAlignment="Center" />
+                                </StackPanel>
+                            </RadioButton>
+
+                            <!-- [4] İşlem Günlüğü -->
+                            <RadioButton Classes="nav"
+                                         GroupName="SidebarNav"
+                                         IsChecked="{Binding SelectedTab, Mode=TwoWay, Converter={StaticResource TabToBool}, ConverterParameter=4}"
+                                         Command="{Binding SelectTabCommand}" CommandParameter="4">
+                                <StackPanel Orientation="Horizontal">
+                                    <TextBlock Text="📜" Margin="0,0,10,0" FontSize="14" />
+                                    <TextBlock Text="{l:Loc NavLog}" VerticalAlignment="Center" />
+                                </StackPanel>
+                            </RadioButton>
+                        </StackPanel>
+
+                        <!-- Sol Alt Bilgi Kartı -->
+                        <Border Grid.Row="2" Background="{StaticResource BrushCardSurface}" CornerRadius="10" Margin="12,0,12,16" Padding="12">
+                            <StackPanel Spacing="4">
+                                <TextBlock Text="{l:Loc EngineStatus}" FontSize="10" Foreground="{StaticResource BrushTextMuted}" FontWeight="Bold" Margin="0,0,0,4" />
+                                <StackPanel Orientation="Horizontal">
+                                    <Ellipse Width="8" Height="8" Fill="{StaticResource BrushSuccess}" Margin="0,0,6,0" VerticalAlignment="Center" />
+                                    <TextBlock Text="yt-dlp:" FontSize="11" Foreground="{StaticResource BrushTextSecondary}" />
+                                    <TextBlock Text="{Binding YtDlpStatus}" FontSize="11" Foreground="{StaticResource BrushTextPrimary}" Margin="4,0,0,0" FontWeight="SemiBold" />
+                                </StackPanel>
+                                <StackPanel Orientation="Horizontal">
+                                    <Ellipse Width="8" Height="8" Fill="{StaticResource BrushSuccess}" Margin="0,0,6,0" VerticalAlignment="Center" />
+                                    <TextBlock Text="FFmpeg:" FontSize="11" Foreground="{StaticResource BrushTextSecondary}" />
+                                    <TextBlock Text="{Binding FfmpegStatus}" FontSize="11" Foreground="{StaticResource BrushTextPrimary}" Margin="4,0,0,0" FontWeight="SemiBold" />
+                                </StackPanel>
+                            </StackPanel>
+                        </Border>
+                    </Grid>
+                </Border>
+
+                <!-- SAĞ İÇERİK ALANI -->
+                <Grid Grid.Column="1" Background="{StaticResource BrushBackground}">
+
+                    <!-- ========================================== -->
+                    <!-- EKRAN 0: MEDYA İNDİR & ANALİZ & ÖNİZLEME   -->
+                    <!-- ========================================== -->
+                    <ScrollViewer IsVisible="{Binding SelectedTab, Converter={StaticResource TabToBool}, ConverterParameter=0}"
+                                  VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled"
+                                  Padding="28,16,28,60">
+                        <StackPanel MaxWidth="900" HorizontalAlignment="Stretch">
+
+                            <!-- Başlık Alanı -->
+                            <TextBlock Text="{l:Loc HomeTitle}" FontSize="24" FontWeight="Bold" Foreground="{StaticResource BrushTextPrimary}" />
+                            <TextBlock Text="{l:Loc HomeSubtitle}"
+                                       FontSize="13" Foreground="{StaticResource BrushTextSecondary}" Margin="0,4,0,20" />
+
+                            <!-- URL Giriş Kartı -->
+                            <Border Background="{StaticResource BrushCardSurface}" CornerRadius="12" BorderBrush="{StaticResource BrushCardBorder}" BorderThickness="1" Padding="18" Margin="0,0,0,20">
+                                <StackPanel>
+                                    <Grid ColumnDefinitions="*,Auto,Auto">
+                                        <!-- URL Input Kutusu -->
+                                        <TextBox Grid.Column="0" Text="{Binding UrlInput}"
+                                                 Classes="modern"
+                                                 Watermark="{l:Loc UrlPlaceholder}"
+                                                 Margin="0,0,10,0" />
+
+                                        <!-- Yapıştır Butonu -->
+                                        <Button Grid.Column="1" Classes="secondary"
+                                                Command="{Binding PasteFromClipboardCommand}"
+                                                Margin="0,0,10,0" ToolTip.Tip="{l:Loc TipPaste}">
+                                            <StackPanel Orientation="Horizontal">
+                                                <TextBlock Text="📋" Margin="0,0,6,0" />
+                                                <TextBlock Text="{l:Loc Paste}" />
+                                            </StackPanel>
+                                        </Button>
+
+                                        <!-- Analiz Et Butonu -->
+                                        <Button Grid.Column="2" Classes="primary"
+                                                Command="{Binding AnalyzeUrlCommand}"
+                                                IsEnabled="{Binding !IsAnalyzing}">
+                                            <StackPanel Orientation="Horizontal">
+                                                <TextBlock Text="🔍" Margin="0,0,6,0" />
+                                                <TextBlock Text="{l:Loc Analyze}" />
+                                            </StackPanel>
+                                        </Button>
+                                    </Grid>
+
+                                    <!-- Algılanan Platform ve Temizle -->
+                                    <Grid Margin="4,12,4,0">
+                                        <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
+                                            <TextBlock Text="{l:Loc DetectedSource}" FontSize="12" Foreground="{StaticResource BrushTextMuted}" />
+                                            <Border Background="{StaticResource BrushCardSurfaceHover}" CornerRadius="4" Padding="6,2" Margin="6,0,0,0">
+                                                <TextBlock Text="{Binding DetectedPlatform}" FontSize="12" Foreground="{StaticResource BrushPrimaryAccent}" FontWeight="SemiBold" />
+                                            </Border>
+                                        </StackPanel>
+
+                                        <Button HorizontalAlignment="Right" Background="Transparent" BorderThickness="0"
+                                                Foreground="{StaticResource BrushTextMuted}" FontSize="11" Cursor="Hand"
+                                                Content="{l:Loc ClearInput}" Command="{Binding ClearUrlCommand}" />
+                                    </Grid>
+                                </StackPanel>
+                            </Border>
+
+                            <!-- Yükleniyor / Analiz Ediliyor Durumu -->
+                            <Border Background="{StaticResource BrushCardSurface}" CornerRadius="12" Padding="24" Margin="0,0,0,20"
+                                    IsVisible="{Binding IsAnalyzing}">
+                                <StackPanel HorizontalAlignment="Center">
+                                    <ProgressBar Classes="modern" Width="300" IsIndeterminate="True" Height="6" Margin="0,0,0,14" />
+                                    <TextBlock Text="{Binding AnalysisStatusText}" FontSize="14" Foreground="{StaticResource BrushTextPrimary}" HorizontalAlignment="Center" FontWeight="Medium" />
+                                    <TextBlock Text="{l:Loc AnalyzingHint}" FontSize="12" Foreground="{StaticResource BrushTextMuted}" HorizontalAlignment="Center" Margin="0,4,0,0" />
+                                </StackPanel>
+                            </Border>
+
+                            <!-- Hata Durumu Bildirimi -->
+                            <Border Background="#2D151B" BorderBrush="{StaticResource BrushError}" BorderThickness="1" CornerRadius="10" Padding="16" Margin="0,0,0,20"
+                                    IsVisible="{Binding HasAnalysisError}">
+                                <!-- Grid: uzun hata metni kartın genişliğinde alt satıra geçsin (yatay StackPanel genişliği sınırlamıyor) -->
+                                <Grid ColumnDefinitions="Auto,*">
+                                    <TextBlock Text="⚠️" FontSize="18" Margin="0,0,12,0" VerticalAlignment="Center" />
+                                    <StackPanel Grid.Column="1" VerticalAlignment="Center">
+                                        <TextBlock Text="{l:Loc AnalysisFailedTitle}" FontSize="14" FontWeight="Bold" Foreground="{StaticResource BrushError}" />
+                                        <TextBlock Text="{Binding AnalysisErrorMessage}" FontSize="12" Foreground="{StaticResource BrushTextPrimary}" TextWrapping="Wrap" Margin="0,2,0,0" />
+                                    </StackPanel>
+                                </Grid>
+                            </Border>
+
+                            <!-- ============================================== -->
+                            <!-- MEDYA ÖNİZLEME VE FORMAT SEÇİM KARTI           -->
+                            <!-- ============================================== -->
+                            <Border Background="{StaticResource BrushCardSurface}" CornerRadius="14" BorderBrush="{StaticResource BrushCardBorder}" BorderThickness="1" Padding="20"
+                                    IsVisible="{Binding HasPreview}">
+                                <Grid RowDefinitions="Auto,Auto,Auto">
+
+                                    <!-- 1. Üst Kısım: Thumbnail, Başlık, Yükleyici, Süre -->
+                                    <Grid Grid.Row="0" ColumnDefinitions="220,*" Margin="0,0,0,20">
+
+                                        <!-- Thumbnail Görseli -->
+                                        <Border Grid.Column="0" CornerRadius="8" ClipToBounds="True" Background="#05060A" Height="130" Margin="0,0,18,0">
+                                            <Grid>
+                                                <Image Source="{Binding CurrentMetadata.ThumbnailUrl, Converter={StaticResource ImageUrlToBitmap}}" Stretch="UniformToFill" />
+                                                <!-- Süre Rozeti -->
+                                                <Border Background="#CC000000" CornerRadius="4" Padding="6,2" HorizontalAlignment="Right" VerticalAlignment="Bottom" Margin="8">
+                                                    <TextBlock Text="{Binding CurrentMetadata.FormattedDuration}" FontSize="11" Foreground="White" FontWeight="Bold" />
+                                                </Border>
+                                            </Grid>
+                                        </Border>
+
+                                        <!-- Medya Detayları -->
+                                        <StackPanel Grid.Column="1" VerticalAlignment="Center">
+                                            <Border Background="{StaticResource BrushPrimaryAccentDark}" CornerRadius="4" Padding="6,2" HorizontalAlignment="Left" Margin="0,0,0,6">
+                                                <TextBlock Text="{Binding CurrentMetadata.Platform}" FontSize="11" Foreground="{StaticResource BrushPrimaryAccent}" FontWeight="Bold" />
+                                            </Border>
+                                            <TextBlock Text="{Binding CurrentMetadata.Title}" FontSize="18" FontWeight="Bold" Foreground="{StaticResource BrushTextPrimary}" TextWrapping="Wrap" MaxHeight="52" TextTrimming="CharacterEllipsis" />
+                                            <TextBlock Text="{Binding CurrentMetadata.Uploader}" FontSize="13" Foreground="{StaticResource BrushTextSecondary}" Margin="0,6,0,0" />
+                                        </StackPanel>
+                                    </Grid>
+
+                                    <!-- 2. İndirme Türü Seçimi (Video vs Ses) -->
+                                    <Border Grid.Row="1" Background="{StaticResource BrushSidebar}" CornerRadius="8" Padding="6" Margin="0,0,0,16">
+                                        <Grid ColumnDefinitions="*,*">
+                                            <RadioButton Grid.Column="0" Content="{l:Loc ModeVideo}"
+                                                         GroupName="DownloadTypeSelection"
+                                                         IsChecked="{Binding IsAudioMode, Mode=TwoWay, Converter={StaticResource InvBool}}"
+                                                         Classes="nav" HorizontalAlignment="Stretch" HorizontalContentAlignment="Center" />
+                                            <RadioButton Grid.Column="1" Content="{l:Loc ModeAudio}"
+                                                         GroupName="DownloadTypeSelection"
+                                                         IsChecked="{Binding IsAudioMode, Mode=TwoWay}"
+                                                         Classes="nav" HorizontalAlignment="Stretch" HorizontalContentAlignment="Center" />
+                                        </Grid>
+                                    </Border>
+
+                                    <!-- 3. Format Seçim Listesi ve İndir Butonu -->
+                                    <Grid Grid.Row="2" RowDefinitions="Auto,Auto">
+
+                                        <!-- Format Listesi (Video Modu) -->
+                                        <StackPanel Grid.Row="0" IsVisible="{Binding !IsAudioMode}">
+                                            <TextBlock Text="{l:Loc AvailableResolutions}" FontSize="13" FontWeight="SemiBold" Foreground="{StaticResource BrushTextSecondary}" Margin="0,0,0,8" />
+                                            <ListBox ItemsSource="{Binding AvailableVideoFormats}"
+                                                     SelectedItem="{Binding SelectedFormat, Mode=TwoWay}"
+                                                     Background="Transparent" BorderThickness="0" MaxHeight="220" ScrollViewer.VerticalScrollBarVisibility="Auto">
+                                                <ListBox.ItemTemplate>
+                                                    <DataTemplate>
+                                                        <Grid ColumnDefinitions="Auto,Auto,*,Auto">
+                                                            <!-- Radyo / Seçim Göstergesi -->
+                                                            <Border Grid.Column="0" Width="20" Height="20" CornerRadius="10"
+                                                                    BorderThickness="2" BorderBrush="{StaticResource BrushPrimaryAccent}"
+                                                                    Background="#161928" VerticalAlignment="Center" Margin="0,0,12,0">
+                                                                <Ellipse Width="10" Height="10" Fill="{StaticResource BrushPrimaryAccent}"
+                                                                         IsVisible="{Binding $parent[ListBoxItem].IsSelected}" />
+                                                            </Border>
+                                                            <Border Grid.Column="1" Background="{StaticResource BrushPrimaryAccentDark}" CornerRadius="4" Padding="8,3" Margin="0,0,12,0" VerticalAlignment="Center">
+                                                                <TextBlock Text="{Binding QualityLabel}" FontWeight="Bold" Foreground="{StaticResource BrushPrimaryAccent}" FontSize="12" />
+                                                            </Border>
+                                                            <StackPanel Grid.Column="2" VerticalAlignment="Center">
+                                                                <TextBlock Text="{Binding FormattedSize}" FontSize="12" Foreground="{StaticResource BrushTextPrimary}" FontWeight="SemiBold" />
+                                                                <TextBlock Text="{Binding Ext, StringFormat='Format: {0}'}" FontSize="11" Foreground="{StaticResource BrushTextMuted}" />
+                                                            </StackPanel>
+                                                            <!-- Seç / Seçildi Rozeti -->
+                                                            <Border Grid.Column="3" Classes="select-badge" VerticalAlignment="Center" CornerRadius="6" Padding="12,5" Margin="0,0,8,0">
+                                                                <TextBlock Classes="select-text" FontWeight="Bold" FontSize="11" />
+                                                            </Border>
+                                                        </Grid>
+                                                    </DataTemplate>
+                                                </ListBox.ItemTemplate>
+                                            </ListBox>
+                                        </StackPanel>
+
+                                        <!-- Format Listesi (Ses Modu) -->
+                                        <StackPanel Grid.Row="0" IsVisible="{Binding IsAudioMode}">
+                                            <TextBlock Text="{l:Loc AudioQualityFormat}" FontSize="13" FontWeight="SemiBold" Foreground="{StaticResource BrushTextSecondary}" Margin="0,0,0,8" />
+                                            <Border Background="{StaticResource BrushSidebar}" CornerRadius="8" Padding="14">
+                                                <StackPanel>
+                                                    <TextBlock Text="{l:Loc AudioMp3High}" FontSize="14" FontWeight="Bold" Foreground="{StaticResource BrushTextPrimary}" />
+                                                    <TextBlock Text="{l:Loc AudioMp3Desc}" FontSize="12" Foreground="{StaticResource BrushTextSecondary}" Margin="0,4,0,0" />
+                                                </StackPanel>
+                                            </Border>
+                                        </StackPanel>
+
+                                        <!-- Alt İndir Butonu Paneli -->
+                                        <Grid Grid.Row="1" Margin="0,20,0,0">
+                                            <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
+                                                <TextBlock Text="{l:Loc SaveFolder}" FontSize="12" Foreground="{StaticResource BrushTextMuted}" />
+                                                <TextBlock Text="{Binding Settings.DownloadDirectory}" FontSize="12" Foreground="{StaticResource BrushTextSecondary}" TextTrimming="CharacterEllipsis" MaxWidth="400" />
+                                            </StackPanel>
+
+                                            <Button HorizontalAlignment="Right" Classes="primary"
+                                                    Command="{Binding StartDownloadCommand}" Width="160">
+                                                <StackPanel Orientation="Horizontal">
+                                                    <TextBlock Text="📥" Margin="0,0,8,0" />
+                                                    <TextBlock Text="{l:Loc DownloadNow}" FontSize="14" FontWeight="Bold" />
+                                                </StackPanel>
+                                            </Button>
+                                        </Grid>
+                                    </Grid>
+                                </Grid>
+                            </Border>
+
+                        </StackPanel>
+                    </ScrollViewer>
+
+                    <!-- ========================================== -->
+                    <!-- EKRAN 1: İNDİRME KUYRUĞU                   -->
+                    <!-- ========================================== -->
+                    <Grid IsVisible="{Binding SelectedTab, Converter={StaticResource TabToBool}, ConverterParameter=1}" Margin="28,24" RowDefinitions="Auto,*">
+
+                        <!-- Başlık -->
+                        <Grid Grid.Row="0" Margin="0,0,0,16">
+                            <StackPanel>
+                                <TextBlock Text="{l:Loc QueueTitle}" FontSize="24" FontWeight="Bold" Foreground="{StaticResource BrushTextPrimary}" />
+                                <TextBlock Text="{l:Loc QueueSubtitle}" FontSize="13" Foreground="{StaticResource BrushTextSecondary}" Margin="0,4,0,0" />
+                            </StackPanel>
+                        </Grid>
+
+                        <!-- Boş Kuyruk Mesajı -->
+                        <Border Grid.Row="1" Background="{StaticResource BrushCardSurface}" CornerRadius="12" Padding="32"
+                                IsVisible="{Binding ActiveDownloads.Count, Converter={StaticResource InvCountToBool}}">
+                            <StackPanel HorizontalAlignment="Center" VerticalAlignment="Center">
+                                <Image Source="avares://DVVdownloader/Assets/logo.png" Width="72" Height="72" HorizontalAlignment="Center" Margin="0,0,0,12" />
+                                <TextBlock Text="{l:Loc QueueEmptyTitle}" FontSize="16" FontWeight="SemiBold" Foreground="{StaticResource BrushTextPrimary}" HorizontalAlignment="Center" />
+                                <TextBlock Text="{l:Loc QueueEmptyHint}" FontSize="13" Foreground="{StaticResource BrushTextSecondary}" HorizontalAlignment="Center" Margin="0,4,0,16" />
+                                <Button Classes="primary" HorizontalAlignment="Center" Command="{Binding SelectTabCommand}" CommandParameter="0" Content="{l:Loc GoToDownload}" />
+                            </StackPanel>
+                        </Border>
+
+                        <!-- Kuyruk Listesi -->
+                        <ListBox Grid.Row="1" ItemsSource="{Binding ActiveDownloads}" Background="Transparent" BorderThickness="0"
+                                 ScrollViewer.VerticalScrollBarVisibility="Auto">
+                            <ListBox.ItemTemplate>
+                                <DataTemplate>
+                                    <Border Background="{StaticResource BrushCardSurface}" CornerRadius="12" BorderBrush="{StaticResource BrushCardBorder}" BorderThickness="1" Padding="16" Margin="0,4">
+                                        <Grid RowDefinitions="Auto,Auto,Auto">
+
+                                            <!-- 1. Üst Başlık & Durum Rozeti -->
+                                            <Grid Grid.Row="0" ColumnDefinitions="*,Auto">
+                                                <StackPanel Grid.Column="0">
+                                                    <TextBlock Text="{Binding Title}" FontSize="15" FontWeight="Bold" Foreground="{StaticResource BrushTextPrimary}" TextTrimming="CharacterEllipsis" />
+                                                    <StackPanel Orientation="Horizontal" Margin="0,2,0,0">
+                                                        <TextBlock Text="{Binding Platform}" FontSize="12" Foreground="{StaticResource BrushPrimaryAccent}" FontWeight="SemiBold" />
+                                                        <TextBlock Text=" • " FontSize="12" Foreground="{StaticResource BrushTextMuted}" />
+                                                        <TextBlock Text="{Binding SelectedQuality}" FontSize="12" Foreground="{StaticResource BrushTextSecondary}" />
+                                                    </StackPanel>
+                                                </StackPanel>
+
+                                                <!-- Durum Rozeti -->
+                                                <Border Grid.Column="1" Background="{StaticResource BrushSidebar}" CornerRadius="6" Padding="8,4" VerticalAlignment="Center">
+                                                    <TextBlock Text="{Binding StatusText}" FontSize="12" FontWeight="Bold" Foreground="{Binding Status, Converter={StaticResource StatusToBrush}}" />
+                                                </Border>
+                                            </Grid>
+
+                                            <!-- 2. İlerleme Çubuğu -->
+                                            <ProgressBar Grid.Row="1" Classes="modern" Value="{Binding ProgressPercentage}" Maximum="100" Margin="0,12" />
+
+                                            <!-- 3. İstatistikler (Hız, Yüzde, ETA) ve Aksiyon Butonları -->
+                                            <Grid Grid.Row="2" ColumnDefinitions="*,Auto">
+                                                <StackPanel Grid.Column="0" Orientation="Horizontal" VerticalAlignment="Center">
+                                                    <TextBlock Text="{Binding ProgressPercentage, StringFormat='{}{0:F1}%'}" FontSize="13" FontWeight="Bold" Foreground="{StaticResource BrushTextPrimary}" />
+                                                    <TextBlock Text="{l:Loc SpeedPrefix}" FontSize="12" Foreground="{StaticResource BrushTextMuted}" />
+                                                    <TextBlock Text="{Binding DownloadSpeed}" FontSize="12" Foreground="{StaticResource BrushTextSecondary}" FontWeight="Medium" />
+                                                    <TextBlock Text="{l:Loc EtaPrefix}" FontSize="12" Foreground="{StaticResource BrushTextMuted}" />
+                                                    <TextBlock Text="{Binding Eta}" FontSize="12" Foreground="{StaticResource BrushTextSecondary}" FontWeight="Medium" />
+                                                </StackPanel>
+
+                                                <!-- Butonlar -->
+                                                <StackPanel Grid.Column="1" Orientation="Horizontal" HorizontalAlignment="Right" VerticalAlignment="Center">
+                                                    <Button Classes="secondary" Padding="10,4" Margin="6,0,0,0"
+                                                            Content="{l:Loc Cancel}"
+                                                            IsVisible="{Binding CanCancel}"
+                                                            Command="{Binding $parent[Window].((vm:MainViewModel)DataContext).CancelDownloadCommand}"
+                                                            CommandParameter="{Binding}" />
+                                                    <Button Classes="secondary" Padding="10,4" Margin="6,0,0,0"
+                                                            Content="{l:Loc Retry}"
+                                                            IsVisible="{Binding CanRetry}"
+                                                            Command="{Binding $parent[Window].((vm:MainViewModel)DataContext).RetryDownloadCommand}"
+                                                            CommandParameter="{Binding}" />
+                                                    <Button Classes="secondary" Padding="10,4" Margin="6,0,0,0"
+                                                            Content="{l:Loc Remove}"
+                                                            IsVisible="{Binding CanRemove}"
+                                                            Command="{Binding $parent[Window].((vm:MainViewModel)DataContext).RemoveDownloadCommand}"
+                                                            CommandParameter="{Binding}" />
+                                                </StackPanel>
+                                            </Grid>
+                                        </Grid>
+                                    </Border>
+                                </DataTemplate>
+                            </ListBox.ItemTemplate>
+                        </ListBox>
+                    </Grid>
+
+                    <!-- ========================================== -->
+                    <!-- EKRAN 2: TAMAMLANANLAR (GEÇMİŞ LİSTESİ)    -->
+                    <!-- ========================================== -->
+                    <Grid IsVisible="{Binding SelectedTab, Converter={StaticResource TabToBool}, ConverterParameter=2}" Margin="28,24" RowDefinitions="Auto,*">
+
+                        <!-- Başlık & Temizle Butonu -->
+                        <Grid Grid.Row="0" Margin="0,0,0,16">
+                            <StackPanel VerticalAlignment="Center">
+                                <TextBlock Text="{l:Loc CompletedTitle}" FontSize="24" FontWeight="Bold" Foreground="{StaticResource BrushTextPrimary}" />
+                                <TextBlock Text="{l:Loc CompletedSubtitle}" FontSize="13" Foreground="{StaticResource BrushTextSecondary}" Margin="0,4,0,0" />
+                            </StackPanel>
+
+                            <StackPanel Orientation="Horizontal" HorizontalAlignment="Right" VerticalAlignment="Center">
+                                <Button Classes="secondary" Margin="0,0,10,0"
+                                        Command="{Binding OpenFolderCommand}" Content="{l:Loc OpenDownloadFolder}" />
+                                <Button Classes="secondary"
+                                        Command="{Binding ClearHistoryCommand}" Content="{l:Loc ClearHistory}" />
+                            </StackPanel>
+                        </Grid>
+
+                        <!-- Boş Geçmiş Bildirimi -->
+                        <Border Grid.Row="1" Background="{StaticResource BrushCardSurface}" CornerRadius="12" Padding="32"
+                                IsVisible="{Binding CompletedDownloads.Count, Converter={StaticResource InvCountToBool}}">
+                            <StackPanel HorizontalAlignment="Center" VerticalAlignment="Center">
+                                <Image Source="avares://DVVdownloader/Assets/logo.png" Width="72" Height="72" HorizontalAlignment="Center" Margin="0,0,0,12" />
+                                <TextBlock Text="{l:Loc CompletedEmptyTitle}" FontSize="16" FontWeight="SemiBold" Foreground="{StaticResource BrushTextPrimary}" HorizontalAlignment="Center" />
+                                <TextBlock Text="{l:Loc CompletedEmptyHint}" FontSize="13" Foreground="{StaticResource BrushTextSecondary}" HorizontalAlignment="Center" Margin="0,4,0,0" />
+                            </StackPanel>
+                        </Border>
+
+                        <!-- Geçmiş Tablosu -->
+                        <ListBox Grid.Row="1" ItemsSource="{Binding CompletedDownloads}" Background="Transparent" BorderThickness="0"
+                                 ScrollViewer.VerticalScrollBarVisibility="Auto">
+                            <ListBox.ItemTemplate>
+                                <DataTemplate>
+                                    <Border Background="{StaticResource BrushCardSurface}" CornerRadius="10" BorderBrush="{StaticResource BrushCardBorder}" BorderThickness="1" Padding="14,12" Margin="0,3">
+                                        <Grid ColumnDefinitions="*,Auto,Auto">
+
+                                            <!-- Medya Başlığı & Detaylar -->
+                                            <StackPanel Grid.Column="0" VerticalAlignment="Center">
+                                                <TextBlock Text="{Binding Title}" FontSize="14" FontWeight="Bold" Foreground="{StaticResource BrushTextPrimary}" TextTrimming="CharacterEllipsis" />
+                                                <StackPanel Orientation="Horizontal" Margin="0,4,0,0">
+                                                    <TextBlock Text="{Binding Platform}" FontSize="11" Foreground="{StaticResource BrushPrimaryAccent}" FontWeight="SemiBold" />
+                                                    <TextBlock Text=" • " FontSize="11" Foreground="{StaticResource BrushTextMuted}" />
+                                                    <TextBlock Text="{Binding FileSizeFormatted}" FontSize="11" Foreground="{StaticResource BrushTextSecondary}" />
+                                                    <TextBlock Text=" • " FontSize="11" Foreground="{StaticResource BrushTextMuted}" />
+                                                    <TextBlock Text="{Binding CompletedAt, StringFormat='{}{0:g}'}" FontSize="11" Foreground="{StaticResource BrushTextMuted}" />
+                                                </StackPanel>
+                                            </StackPanel>
+
+                                            <!-- Dosya Durumu Rozeti -->
+                                            <Border Grid.Column="1" Background="{StaticResource BrushSidebar}" CornerRadius="4" Padding="6,2" VerticalAlignment="Center" Margin="12,0">
+                                                <TextBlock Text="{l:Loc Saved}" FontSize="11" Foreground="{StaticResource BrushSuccess}" FontWeight="SemiBold" />
+                                            </Border>
+
+                                            <!-- Butonlar -->
+                                            <StackPanel Grid.Column="2" Orientation="Horizontal" VerticalAlignment="Center">
+                                                <Button Classes="primary" Padding="10,6" Margin="0,0,6,0" Content="{l:Loc Play}"
+                                                        Command="{Binding $parent[Window].((vm:MainViewModel)DataContext).OpenFileCommand}"
+                                                        CommandParameter="{Binding}" />
+                                                <Button Classes="secondary" Padding="10,6" Content="{l:Loc ShowInFolder}"
+                                                        Command="{Binding $parent[Window].((vm:MainViewModel)DataContext).OpenFolderCommand}"
+                                                        CommandParameter="{Binding}" />
+                                            </StackPanel>
+                                        </Grid>
+                                    </Border>
+                                </DataTemplate>
+                            </ListBox.ItemTemplate>
+                        </ListBox>
+                    </Grid>
+
+                    <!-- ========================================== -->
+                    <!-- EKRAN 3: AYARLAR                           -->
+                    <!-- ========================================== -->
+                    <ScrollViewer IsVisible="{Binding SelectedTab, Converter={StaticResource TabToBool}, ConverterParameter=3}"
+                                  VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled"
+                                  Padding="28,24">
+                        <StackPanel MaxWidth="800" HorizontalAlignment="Stretch">
+                            <TextBlock Text="{l:Loc SettingsTitle}" FontSize="24" FontWeight="Bold" Foreground="{StaticResource BrushTextPrimary}" />
+                            <TextBlock Text="{l:Loc SettingsSubtitle}" FontSize="13" Foreground="{StaticResource BrushTextSecondary}" Margin="0,4,0,20" />
+
+                            <!-- Dil Seçimi Kartı -->
+                            <Border Background="{StaticResource BrushCardSurface}" CornerRadius="12" BorderBrush="{StaticResource BrushCardBorder}" BorderThickness="1" Padding="18" Margin="0,0,0,16">
+                                <Grid ColumnDefinitions="*,240">
+                                    <StackPanel Grid.Column="0" Margin="0,0,16,0">
+                                        <TextBlock Text="{l:Loc LanguageTitle}" FontSize="15" FontWeight="Bold" Foreground="{StaticResource BrushTextPrimary}" />
+                                        <TextBlock Text="{l:Loc LanguageDesc}" FontSize="12" Foreground="{StaticResource BrushTextSecondary}" Margin="0,2,0,0" TextWrapping="Wrap" />
+                                    </StackPanel>
+                                    <ComboBox Grid.Column="1" Classes="modern" VerticalAlignment="Center"
+                                              ItemsSource="{Binding LanguageOptions}"
+                                              SelectedValue="{Binding SelectedLanguageCode, Mode=TwoWay}"
+                                              SelectedValueBinding="{Binding Code}" />
+                                </Grid>
+                            </Border>
+
+                            <!-- İndirme Konumu Kartı -->
+                            <Border Background="{StaticResource BrushCardSurface}" CornerRadius="12" BorderBrush="{StaticResource BrushCardBorder}" BorderThickness="1" Padding="18" Margin="0,0,0,16">
+                                <StackPanel>
+                                    <TextBlock Text="{l:Loc DownloadLocation}" FontSize="15" FontWeight="Bold" Foreground="{StaticResource BrushTextPrimary}" />
+                                    <TextBlock Text="{l:Loc DownloadLocationDesc}" FontSize="12" Foreground="{StaticResource BrushTextSecondary}" Margin="0,2,0,10" />
+                                    <Grid ColumnDefinitions="*,Auto">
+                                        <TextBox Grid.Column="0" Text="{Binding Settings.DownloadDirectory}"
+                                                 Classes="modern" Margin="0,0,10,0" IsReadOnly="True" />
+                                        <Button Grid.Column="1" Classes="secondary"
+                                                Command="{Binding BrowseDownloadFolderCommand}" Content="{l:Loc ChooseFolder}" />
+                                    </Grid>
+                                </StackPanel>
+                            </Border>
+
+                            <!-- Medya Motorları Yapılandırması -->
+                            <Border Background="{StaticResource BrushCardSurface}" CornerRadius="12" BorderBrush="{StaticResource BrushCardBorder}" BorderThickness="1" Padding="18" Margin="0,0,0,16">
+                                <StackPanel>
+                                    <TextBlock Text="{l:Loc EnginesTitle}" FontSize="15" FontWeight="Bold" Foreground="{StaticResource BrushTextPrimary}" />
+                                    <TextBlock Text="{l:Loc EnginesDesc}" FontSize="12" Foreground="{StaticResource BrushTextSecondary}" Margin="0,2,0,14" />
+
+                                    <!-- yt-dlp yolu -->
+                                    <TextBlock Text="{l:Loc CustomYtDlpPath}" FontSize="12" Foreground="{StaticResource BrushTextSecondary}" Margin="0,0,0,4" />
+                                    <TextBox Text="{Binding Settings.CustomYtDlpPath}"
+                                             Classes="modern" Margin="0,0,0,12" />
+
+                                    <!-- ffmpeg yolu -->
+                                    <TextBlock Text="{l:Loc CustomFfmpegPath}" FontSize="12" Foreground="{StaticResource BrushTextSecondary}" Margin="0,0,0,4" />
+                                    <TextBox Text="{Binding Settings.CustomFfmpegPath}"
+                                             Classes="modern" Margin="0,0,0,16" />
+
+                                    <Button Classes="primary" HorizontalAlignment="Left"
+                                            Command="{Binding SaveSettingsCommand}" Content="{l:Loc SaveSettings}" />
+                                </StackPanel>
+                            </Border>
+
+                            <!-- Davranış Ayarları -->
+                            <Border Background="{StaticResource BrushCardSurface}" CornerRadius="12" BorderBrush="{StaticResource BrushCardBorder}" BorderThickness="1" Padding="18">
+                                <StackPanel>
+                                    <TextBlock Text="{l:Loc BehaviorTitle}" FontSize="15" FontWeight="Bold" Foreground="{StaticResource BrushTextPrimary}" />
+                                    <TextBlock Text="{l:Loc BehaviorDesc}" FontSize="12" Foreground="{StaticResource BrushTextSecondary}" Margin="0,2,0,12" />
+
+                                    <CheckBox Content="{l:Loc AutoOpenFolder}"
+                                              IsChecked="{Binding Settings.AutoOpenFolderAfterDownload}"
+                                              Foreground="{StaticResource BrushTextPrimary}" FontSize="13" Margin="0,4" />
+                                    <CheckBox Content="{l:Loc PlaySound}"
+                                              IsChecked="{Binding Settings.PlayNotificationSound}"
+                                              Foreground="{StaticResource BrushTextPrimary}" FontSize="13" Margin="0,4" />
+                                </StackPanel>
+                            </Border>
+
+                            <!-- Destek ve İletişim -->
+                            <Border Background="{StaticResource BrushCardSurface}" CornerRadius="12" BorderBrush="{StaticResource BrushCardBorder}" BorderThickness="1" Padding="18" Margin="0,16,0,0">
+                                <StackPanel>
+                                    <TextBlock Text="{l:Loc SupportTitle}" FontSize="15" FontWeight="Bold" Foreground="{StaticResource BrushTextPrimary}" />
+                                    <TextBlock Text="{l:Loc SupportDesc}" FontSize="12" Foreground="{StaticResource BrushTextSecondary}" Margin="0,2,0,8" TextWrapping="Wrap" />
+                                    <Button Classes="link" Click="SupportEmail_Click" Content="support@darkvolfi.com" />
+                                </StackPanel>
+                            </Border>
+
+                            <!-- ========================================== -->
+                            <!-- Lisans ve Açık Kaynak Bilgisi (GPL 3.0)    -->
+                            <!-- ========================================== -->
+                            <Border Background="{StaticResource BrushCardSurface}" CornerRadius="12" BorderBrush="{StaticResource BrushCardBorder}" BorderThickness="1" Padding="18" Margin="0,16,0,24">
+                                <StackPanel>
+                                    <Grid Margin="0,0,0,12">
+                                        <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
+                                            <Border Background="#1E1B4B" CornerRadius="6" Padding="8,4" Margin="0,0,10,0">
+                                                <TextBlock Text="GNU GPL v3.0" FontSize="11" FontWeight="Bold" Foreground="#A5B4FC" />
+                                            </Border>
+                                            <TextBlock Text="{l:Loc LicenseTitle}" FontSize="15" FontWeight="Bold" Foreground="{StaticResource BrushTextPrimary}" VerticalAlignment="Center" />
+                                        </StackPanel>
+
+                                        <Button HorizontalAlignment="Right" Classes="secondary"
+                                                Command="{Binding OpenLicenseModalCommand}" Content="{l:Loc ViewLicense}" />
+                                    </Grid>
+
+                                    <TextBlock Text="{l:Loc LicenseSummary}"
+                                               FontSize="13" Foreground="{StaticResource BrushTextPrimary}" TextWrapping="Wrap" Margin="0,0,0,6" />
+                                    <TextBlock Text="{l:Loc LicenseDetail}"
+                                               FontSize="12" Foreground="{StaticResource BrushTextSecondary}" TextWrapping="Wrap" Margin="0,0,0,14" />
+
+                                    <Border Background="#10131E" CornerRadius="8" Padding="12" BorderBrush="{StaticResource BrushCardBorder}" BorderThickness="1">
+                                        <StackPanel>
+                                            <TextBlock Text="{l:Loc ThirdParty}" FontSize="12" FontWeight="SemiBold" Foreground="{StaticResource BrushTextPrimary}" Margin="0,0,0,6" />
+                                            <TextBlock Text="{l:Loc ThirdPartyYtDlp}" FontSize="11" Foreground="{StaticResource BrushTextSecondary}" Margin="0,2" />
+                                            <TextBlock Text="{l:Loc ThirdPartyFfmpeg}" FontSize="11" Foreground="{StaticResource BrushTextSecondary}" Margin="0,2" />
+                                            <TextBlock Text="{l:Loc ThirdPartyDotnet}" FontSize="11" Foreground="{StaticResource BrushTextSecondary}" Margin="0,2" />
+                                        </StackPanel>
+                                    </Border>
+                                </StackPanel>
+                            </Border>
+                        </StackPanel>
+                    </ScrollViewer>
+
+                    <!-- ========================================== -->
+                    <!-- EKRAN 4: İŞLEM VE HATA GÜNLÜĞÜ (CANLI LOG)  -->
+                    <!-- ========================================== -->
+                    <Grid IsVisible="{Binding SelectedTab, Converter={StaticResource TabToBool}, ConverterParameter=4}" Margin="28,24" RowDefinitions="Auto,*">
+
+                        <!-- Başlık & Log Temizle Butonu -->
+                        <Grid Grid.Row="0" Margin="0,0,0,16">
+                            <StackPanel>
+                                <TextBlock Text="{l:Loc LogTitle}" FontSize="24" FontWeight="Bold" Foreground="{StaticResource BrushTextPrimary}" />
+                                <TextBlock Text="{l:Loc LogSubtitle}" FontSize="13" Foreground="{StaticResource BrushTextSecondary}" Margin="0,4,0,0" />
+                            </StackPanel>
+
+                            <Button HorizontalAlignment="Right" Classes="secondary"
+                                    Command="{Binding ClearLogsCommand}" Content="{l:Loc ClearLog}" />
+                        </Grid>
+
+                        <!-- Konsol Kartı -->
+                        <Border Grid.Row="1" Background="#06070B" CornerRadius="10" BorderBrush="{StaticResource BrushCardBorder}" BorderThickness="1" Padding="14">
+                            <ListBox ItemsSource="{Binding Logs}" Background="Transparent" BorderThickness="0"
+                                     FontFamily="Consolas, Cascadia Code, Courier New" FontSize="12"
+                                     ScrollViewer.VerticalScrollBarVisibility="Auto">
+                                <ListBox.ItemTemplate>
+                                    <DataTemplate>
+                                        <Grid Margin="0,2" ColumnDefinitions="90,70,100,*">
+                                            <TextBlock Grid.Column="0" Text="{Binding FormattedTime}" Foreground="{StaticResource BrushTextMuted}" />
+                                            <TextBlock Grid.Column="1" Text="{Binding LevelBadge}" Foreground="{StaticResource BrushPrimaryAccent}" FontWeight="Bold" />
+                                            <TextBlock Grid.Column="2" Text="{Binding Source, StringFormat='[{0}]'}" Foreground="{StaticResource BrushTextSecondary}" />
+                                            <TextBlock Grid.Column="3" Text="{Binding Message}" Foreground="{StaticResource BrushTextPrimary}" TextWrapping="Wrap" />
+                                        </Grid>
+                                    </DataTemplate>
+                                </ListBox.ItemTemplate>
+                            </ListBox>
+                        </Border>
+                    </Grid>
+
+                </Grid>
+            </Grid>
+
+            <!-- ========================================== -->
+            <!-- LİSANS DETAY MODAL DİYALOĞU                -->
+            <!-- ========================================== -->
+            <Grid Grid.RowSpan="2" ZIndex="1000"
+                  IsVisible="{Binding IsLicenseModalOpen}"
+                  Background="#CC06070B" VerticalAlignment="Stretch" HorizontalAlignment="Stretch">
+                <Border Background="#10131E" CornerRadius="14"
+                        BorderBrush="{StaticResource BrushCardBorder}" BorderThickness="1"
+                        MaxWidth="720" MaxHeight="560" Margin="40"
+                        VerticalAlignment="Center" HorizontalAlignment="Center">
+                    <Grid RowDefinitions="Auto,*,Auto">
+
+                        <!-- Başlık -->
+                        <Border Grid.Row="0" BorderBrush="{StaticResource BrushCardBorder}" BorderThickness="0,0,0,1" Padding="20,16">
+                            <Grid>
+                                <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
+                                    <Border Background="#1E1B4B" CornerRadius="6" Padding="8,4" Margin="0,0,10,0">
+                                        <TextBlock Text="GNU GPL v3.0" FontSize="11" FontWeight="Bold" Foreground="#A5B4FC" />
+                                    </Border>
+                                    <TextBlock Text="{l:Loc GplTitle}" FontSize="16" FontWeight="Bold" Foreground="{StaticResource BrushTextPrimary}" VerticalAlignment="Center" />
+                                </StackPanel>
+                                <Button HorizontalAlignment="Right" Classes="window-control"
+                                        Command="{Binding CloseLicenseModalCommand}" Content="✕" Width="32" Height="32" />
+                            </Grid>
+                        </Border>
+
+                        <!-- Lisans Metni Gövdesi -->
+                        <ScrollViewer Grid.Row="1" Padding="18" VerticalScrollBarVisibility="Auto">
+                            <TextBox Text="{Binding FullGplLicenseText, Mode=OneWay}"
+                                     IsReadOnly="True" TextWrapping="Wrap" Background="Transparent"
+                                     Foreground="{StaticResource BrushTextSecondary}" BorderThickness="0"
+                                     FontFamily="Consolas, Cascadia Code, Courier New" FontSize="11.5" />
+                        </ScrollViewer>
+
+                        <!-- Alt Kısım / Kapat Butonu -->
+                        <Border Grid.Row="2" BorderBrush="{StaticResource BrushCardBorder}" BorderThickness="0,1,0,0" Padding="20,14" Background="{StaticResource BrushCardSurface}">
+                            <Grid>
+                                <TextBlock Text="{l:Loc GplFooter}"
+                                           FontSize="11" Foreground="{StaticResource BrushTextMuted}" VerticalAlignment="Center" />
+                                <Button HorizontalAlignment="Right" Classes="primary"
+                                        Command="{Binding CloseLicenseModalCommand}" Content="{l:Loc Close}" Padding="20,8" />
+                            </Grid>
+                        </Border>
+                    </Grid>
+                </Border>
+            </Grid>
+        </Grid>
+    </Border>
+</Window>

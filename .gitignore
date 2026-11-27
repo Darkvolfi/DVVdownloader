@@ -22,3 +22,8 @@ src/windows/DVVdownloader/tools/*.exe
 
 # Machine-specific Android SDK path
 local.properties
+
+# Bundled Linux binaries for the AppImage - see src/linux/tools/README.md
+src/linux/tools/yt-dlp
+src/linux/tools/ffmpeg
+src/linux/tools/ffprobe

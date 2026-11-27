@@ -127,4 +127,10 @@
   <data name="ClearHistoryConfirm" xml:space="preserve"><value>Tem certeza de que quer limpar o histórico de downloads? (Seus arquivos baixados não serão excluídos.)</value></data>
   <data name="SupportTitle" xml:space="preserve"><value>Suporte e contato</value></data>
   <data name="SupportDesc" xml:space="preserve"><value>Dúvidas, relatos de erros ou questões de direitos autorais? Escreva para nós:</value></data>
+  <data name="Yes" xml:space="preserve">
+    <value>Sim</value>
+  </data>
+  <data name="No" xml:space="preserve">
+    <value>Não</value>
+  </data>
 </root>

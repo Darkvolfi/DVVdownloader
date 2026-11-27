@@ -127,4 +127,10 @@
   <data name="ClearHistoryConfirm" xml:space="preserve"><value>确定要清除下载历史吗？（已下载的文件不会被删除。）</value></data>
   <data name="SupportTitle" xml:space="preserve"><value>支持与联系</value></data>
   <data name="SupportDesc" xml:space="preserve"><value>如有问题、错误反馈或版权相关事宜，请发邮件至：</value></data>
+  <data name="Yes" xml:space="preserve">
+    <value>是</value>
+  </data>
+  <data name="No" xml:space="preserve">
+    <value>否</value>
+  </data>
 </root>

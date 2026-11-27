@@ -127,4 +127,10 @@
   <data name="ClearHistoryConfirm" xml:space="preserve"><value>ダウンロード履歴を消去しますか？（ダウンロード済みのファイルは削除されません）</value></data>
   <data name="SupportTitle" xml:space="preserve"><value>サポート・お問い合わせ</value></data>
   <data name="SupportDesc" xml:space="preserve"><value>ご質問、不具合の報告、著作権に関するお問い合わせはこちらまで：</value></data>
+  <data name="Yes" xml:space="preserve">
+    <value>はい</value>
+  </data>
+  <data name="No" xml:space="preserve">
+    <value>いいえ</value>
+  </data>
 </root>

@@ -1,0 +1,8 @@
+[Desktop Entry]
+Type=Application
+Name=DVVdownloader
+Comment=Download videos and audio from YouTube, Pinterest and many other sites
+Exec=DVVdownloader
+Icon=dvvdownloader
+Categories=AudioVideo;Network;
+Terminal=false

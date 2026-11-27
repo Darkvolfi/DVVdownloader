@@ -1,0 +1,214 @@
+<Styles xmlns="https://github.com/avaloniaui"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+
+    <!-- Ana Vurgu Butonu (Primary Button) -->
+    <Style Selector="Button.primary">
+        <Setter Property="Background" Value="{StaticResource BrushAccentGradient}" />
+        <Setter Property="Foreground" Value="{StaticResource BrushTextPrimary}" />
+        <Setter Property="FontWeight" Value="SemiBold" />
+        <Setter Property="FontSize" Value="13" />
+        <Setter Property="Padding" Value="16,10" />
+        <Setter Property="Cursor" Value="Hand" />
+        <Setter Property="BorderThickness" Value="0" />
+        <Setter Property="CornerRadius" Value="8" />
+        <Setter Property="HorizontalContentAlignment" Value="Center" />
+        <Setter Property="VerticalContentAlignment" Value="Center" />
+    </Style>
+    <Style Selector="Button.primary:pointerover /template/ ContentPresenter#PART_ContentPresenter">
+        <Setter Property="Background" Value="{StaticResource BrushPrimaryAccentHover}" />
+        <Setter Property="Foreground" Value="{StaticResource BrushTextPrimary}" />
+    </Style>
+    <Style Selector="Button.primary:pressed /template/ ContentPresenter#PART_ContentPresenter">
+        <Setter Property="Background" Value="{StaticResource BrushPrimaryAccentPressed}" />
+        <Setter Property="Foreground" Value="{StaticResource BrushTextPrimary}" />
+    </Style>
+    <Style Selector="Button.primary:disabled /template/ ContentPresenter#PART_ContentPresenter">
+        <Setter Property="Opacity" Value="0.5" />
+    </Style>
+
+    <!-- İkincil Kart Butonu (Secondary Button) -->
+    <Style Selector="Button.secondary">
+        <Setter Property="Background" Value="{StaticResource BrushCardSurface}" />
+        <Setter Property="Foreground" Value="{StaticResource BrushTextSecondary}" />
+        <Setter Property="FontWeight" Value="Medium" />
+        <Setter Property="FontSize" Value="13" />
+        <Setter Property="Padding" Value="14,9" />
+        <Setter Property="Cursor" Value="Hand" />
+        <Setter Property="BorderThickness" Value="1" />
+        <Setter Property="BorderBrush" Value="{StaticResource BrushCardBorder}" />
+        <Setter Property="CornerRadius" Value="8" />
+        <Setter Property="HorizontalContentAlignment" Value="Center" />
+        <Setter Property="VerticalContentAlignment" Value="Center" />
+    </Style>
+    <Style Selector="Button.secondary:pointerover /template/ ContentPresenter#PART_ContentPresenter">
+        <Setter Property="Background" Value="{StaticResource BrushCardSurfaceHover}" />
+        <Setter Property="Foreground" Value="{StaticResource BrushTextPrimary}" />
+        <Setter Property="BorderBrush" Value="{StaticResource BrushPrimaryAccent}" />
+    </Style>
+    <Style Selector="Button.secondary:pressed /template/ ContentPresenter#PART_ContentPresenter">
+        <Setter Property="Background" Value="{StaticResource BrushBackground}" />
+        <Setter Property="Foreground" Value="{StaticResource BrushTextPrimary}" />
+    </Style>
+    <Style Selector="Button.secondary:disabled /template/ ContentPresenter#PART_ContentPresenter">
+        <Setter Property="Opacity" Value="0.4" />
+    </Style>
+
+    <!-- Bağlantı Butonu (Link Button) -->
+    <Style Selector="Button.link">
+        <Setter Property="Background" Value="Transparent" />
+        <Setter Property="Foreground" Value="{StaticResource BrushPrimaryAccent}" />
+        <Setter Property="BorderThickness" Value="0" />
+        <Setter Property="Padding" Value="0" />
+        <Setter Property="Cursor" Value="Hand" />
+        <Setter Property="FontWeight" Value="SemiBold" />
+        <Setter Property="FontSize" Value="14" />
+    </Style>
+    <Style Selector="Button.link:pointerover /template/ ContentPresenter#PART_ContentPresenter">
+        <Setter Property="Background" Value="Transparent" />
+        <Setter Property="Foreground" Value="{StaticResource BrushPrimaryAccentHover}" />
+    </Style>
+
+    <!-- Modern Giriş Kutusu (TextBox) -->
+    <Style Selector="TextBox.modern">
+        <Setter Property="Background" Value="{StaticResource BrushCardSurface}" />
+        <Setter Property="Foreground" Value="{StaticResource BrushTextPrimary}" />
+        <Setter Property="CaretBrush" Value="{StaticResource BrushPrimaryAccent}" />
+        <Setter Property="BorderBrush" Value="{StaticResource BrushCardBorder}" />
+        <Setter Property="BorderThickness" Value="1" />
+        <Setter Property="FontSize" Value="14" />
+        <Setter Property="Padding" Value="12,10" />
+        <Setter Property="CornerRadius" Value="8" />
+        <Setter Property="SelectionBrush" Value="{StaticResource BrushPrimaryAccentDark}" />
+    </Style>
+    <Style Selector="TextBox.modern:pointerover /template/ Border#PART_BorderElement">
+        <Setter Property="BorderBrush" Value="{StaticResource BrushCardSurfaceHover}" />
+    </Style>
+    <Style Selector="TextBox.modern:focus /template/ Border#PART_BorderElement">
+        <Setter Property="BorderBrush" Value="{StaticResource BrushPrimaryAccent}" />
+        <Setter Property="Background" Value="{StaticResource BrushCardSurfaceHover}" />
+    </Style>
+
+    <!-- Modern İlerleme Çubuğu (ProgressBar) -->
+    <Style Selector="ProgressBar.modern">
+        <Setter Property="Background" Value="{StaticResource BrushCardBorder}" />
+        <Setter Property="Foreground" Value="{StaticResource BrushAccentGradient}" />
+        <Setter Property="BorderThickness" Value="0" />
+        <Setter Property="Height" Value="8" />
+        <Setter Property="CornerRadius" Value="4" />
+    </Style>
+
+    <!-- Yan Menü Navigasyon Buton Stili (RadioButton) -->
+    <Style Selector="RadioButton.nav">
+        <Setter Property="Background" Value="Transparent" />
+        <Setter Property="Foreground" Value="{StaticResource BrushTextSecondary}" />
+        <Setter Property="FontSize" Value="14" />
+        <Setter Property="FontWeight" Value="Medium" />
+        <Setter Property="Padding" Value="16,12" />
+        <Setter Property="Cursor" Value="Hand" />
+        <Setter Property="Margin" Value="8,3" />
+        <Setter Property="CornerRadius" Value="8" />
+        <Setter Property="Template">
+            <ControlTemplate TargetType="RadioButton">
+                <Border x:Name="RootBorder"
+                        Background="{TemplateBinding Background}"
+                        CornerRadius="{TemplateBinding CornerRadius}"
+                        Padding="{TemplateBinding Padding}">
+                    <ContentPresenter Content="{TemplateBinding Content}"
+                                      ContentTemplate="{TemplateBinding ContentTemplate}"
+                                      HorizontalAlignment="{TemplateBinding HorizontalContentAlignment}"
+                                      VerticalAlignment="{TemplateBinding VerticalContentAlignment}" />
+                </Border>
+            </ControlTemplate>
+        </Setter>
+    </Style>
+    <Style Selector="RadioButton.nav:pointerover /template/ Border#RootBorder">
+        <Setter Property="Background" Value="{StaticResource BrushCardSurface}" />
+    </Style>
+    <Style Selector="RadioButton.nav:pointerover">
+        <Setter Property="Foreground" Value="{StaticResource BrushTextPrimary}" />
+    </Style>
+    <Style Selector="RadioButton.nav:checked /template/ Border#RootBorder">
+        <Setter Property="Background" Value="{StaticResource BrushCardSurface}" />
+    </Style>
+    <Style Selector="RadioButton.nav:checked">
+        <Setter Property="Foreground" Value="{StaticResource BrushPrimaryAccent}" />
+        <Setter Property="FontWeight" Value="SemiBold" />
+    </Style>
+
+    <!-- Küçük, çerçevesiz ikon butonu -->
+    <Style Selector="Button.window-control">
+        <Setter Property="Background" Value="Transparent" />
+        <Setter Property="Foreground" Value="{StaticResource BrushTextSecondary}" />
+        <Setter Property="BorderThickness" Value="0" />
+        <Setter Property="Width" Value="38" />
+        <Setter Property="Height" Value="32" />
+        <Setter Property="FontSize" Value="12" />
+        <Setter Property="Cursor" Value="Hand" />
+        <Setter Property="HorizontalContentAlignment" Value="Center" />
+        <Setter Property="VerticalContentAlignment" Value="Center" />
+        <Setter Property="CornerRadius" Value="0" />
+    </Style>
+    <Style Selector="Button.window-control:pointerover /template/ ContentPresenter#PART_ContentPresenter">
+        <Setter Property="Background" Value="{StaticResource BrushCardSurfaceHover}" />
+        <Setter Property="Foreground" Value="{StaticResource BrushTextPrimary}" />
+    </Style>
+
+    <!-- Koyu Temaya Uygun Açılır Liste (ComboBox) -->
+    <Style Selector="ComboBox.modern">
+        <Setter Property="Background" Value="{StaticResource BrushCardSurface}" />
+        <Setter Property="Foreground" Value="{StaticResource BrushTextPrimary}" />
+        <Setter Property="BorderBrush" Value="{StaticResource BrushCardBorder}" />
+        <Setter Property="BorderThickness" Value="1" />
+        <Setter Property="CornerRadius" Value="8" />
+        <Setter Property="FontSize" Value="14" />
+        <Setter Property="Cursor" Value="Hand" />
+    </Style>
+    <Style Selector="ComboBox.modern:pointerover /template/ Border#Background">
+        <Setter Property="BorderBrush" Value="{StaticResource BrushCardBorderFocus}" />
+    </Style>
+
+    <!-- Format Seçim Listesi Öğeleri (ListBoxItem) -->
+    <Style Selector="ListBoxItem.format-item">
+        <Setter Property="HorizontalContentAlignment" Value="Stretch" />
+        <Setter Property="Background" Value="Transparent" />
+        <Setter Property="BorderThickness" Value="0" />
+        <Setter Property="Padding" Value="0" />
+        <Setter Property="Margin" Value="0,3" />
+        <Setter Property="Cursor" Value="Hand" />
+        <Setter Property="Template">
+            <ControlTemplate TargetType="ListBoxItem">
+                <Border x:Name="Bd" Background="{StaticResource BrushSidebar}"
+                        CornerRadius="8" BorderBrush="{StaticResource BrushCardBorder}"
+                        BorderThickness="1" Padding="12,10">
+                    <ContentPresenter Content="{TemplateBinding Content}"
+                                      ContentTemplate="{TemplateBinding ContentTemplate}" />
+                </Border>
+            </ControlTemplate>
+        </Setter>
+    </Style>
+    <Style Selector="ListBoxItem.format-item:pointerover /template/ Border#Bd">
+        <Setter Property="BorderBrush" Value="{StaticResource BrushPrimaryAccentDark}" />
+    </Style>
+    <Style Selector="ListBoxItem.format-item:selected /template/ Border#Bd">
+        <Setter Property="BorderBrush" Value="{StaticResource BrushPrimaryAccent}" />
+        <Setter Property="Background" Value="#252042" />
+    </Style>
+
+    <!-- Format Seç / Seçildi Rozeti -->
+    <Style Selector="Border.select-badge">
+        <Setter Property="Background" Value="{StaticResource BrushPrimaryAccentDark}" />
+    </Style>
+    <Style Selector="ListBoxItem:selected Border.select-badge">
+        <Setter Property="Background" Value="{StaticResource BrushPrimaryAccent}" />
+    </Style>
+
+    <Style Selector="TextBlock.select-text">
+        <Setter Property="Text" Value="Seç" />
+        <Setter Property="Foreground" Value="{StaticResource BrushPrimaryAccent}" />
+    </Style>
+    <Style Selector="ListBoxItem:selected TextBlock.select-text">
+        <Setter Property="Text" Value="✓ Seçildi" />
+        <Setter Property="Foreground" Value="White" />
+    </Style>
+
+</Styles>

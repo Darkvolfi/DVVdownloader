@@ -29,6 +29,10 @@ namespace DVVdownloader.Services
             RegexOptions.Compiled | RegexOptions.IgnoreCase
         );
 
+        // Linux sürümü de bu dosyayı kullanır; orada ikililerin uzantısı yoktur
+        private static readonly string YtDlpExe = OperatingSystem.IsWindows() ? "yt-dlp.exe" : "yt-dlp";
+        private static readonly string FfmpegExe = OperatingSystem.IsWindows() ? "ffmpeg.exe" : "ffmpeg";
+
         private static string? FindExecutableInPath(string fileName)
         {
             try
@@ -65,17 +69,17 @@ namespace DVVdownloader.Services
             string baseDir = AppDomain.CurrentDomain.BaseDirectory;
             if (!string.IsNullOrEmpty(baseDir))
             {
-                candidates.Add(Path.Combine(baseDir, "tools", "yt-dlp.exe"));
-                candidates.Add(Path.Combine(baseDir, "yt-dlp.exe"));
+                candidates.Add(Path.Combine(baseDir, "tools", YtDlpExe));
+                candidates.Add(Path.Combine(baseDir, YtDlpExe));
 
                 try
                 {
                     var dir = new DirectoryInfo(baseDir);
                     for (int i = 0; i < 5 && dir != null; i++)
                     {
-                        candidates.Add(Path.Combine(dir.FullName, "tools", "yt-dlp.exe"));
-                        candidates.Add(Path.Combine(dir.FullName, "dist", "windows", "tools", "yt-dlp.exe"));
-                        candidates.Add(Path.Combine(dir.FullName, "src", "windows", "DVVdownloader", "tools", "yt-dlp.exe"));
+                        candidates.Add(Path.Combine(dir.FullName, "tools", YtDlpExe));
+                        candidates.Add(Path.Combine(dir.FullName, "dist", "windows", "tools", YtDlpExe));
+                        candidates.Add(Path.Combine(dir.FullName, "src", "windows", "DVVdownloader", "tools", YtDlpExe));
                         dir = dir.Parent;
                     }
                 }
@@ -85,19 +89,19 @@ namespace DVVdownloader.Services
             string curDir = Environment.CurrentDirectory;
             if (!string.IsNullOrEmpty(curDir))
             {
-                candidates.Add(Path.Combine(curDir, "tools", "yt-dlp.exe"));
-                candidates.Add(Path.Combine(curDir, "yt-dlp.exe"));
-                candidates.Add(Path.Combine(curDir, "dist", "windows", "tools", "yt-dlp.exe"));
-                candidates.Add(Path.Combine(curDir, "src", "windows", "DVVdownloader", "tools", "yt-dlp.exe"));
+                candidates.Add(Path.Combine(curDir, "tools", YtDlpExe));
+                candidates.Add(Path.Combine(curDir, YtDlpExe));
+                candidates.Add(Path.Combine(curDir, "dist", "windows", "tools", YtDlpExe));
+                candidates.Add(Path.Combine(curDir, "src", "windows", "DVVdownloader", "tools", YtDlpExe));
 
                 try
                 {
                     var dir = new DirectoryInfo(curDir);
                     for (int i = 0; i < 5 && dir != null; i++)
                     {
-                        candidates.Add(Path.Combine(dir.FullName, "tools", "yt-dlp.exe"));
-                        candidates.Add(Path.Combine(dir.FullName, "dist", "windows", "tools", "yt-dlp.exe"));
-                        candidates.Add(Path.Combine(dir.FullName, "src", "windows", "DVVdownloader", "tools", "yt-dlp.exe"));
+                        candidates.Add(Path.Combine(dir.FullName, "tools", YtDlpExe));
+                        candidates.Add(Path.Combine(dir.FullName, "dist", "windows", "tools", YtDlpExe));
+                        candidates.Add(Path.Combine(dir.FullName, "src", "windows", "DVVdownloader", "tools", YtDlpExe));
                         dir = dir.Parent;
                     }
                 }
@@ -116,13 +120,13 @@ namespace DVVdownloader.Services
                 catch { }
             }
 
-            string? inPath = FindExecutableInPath("yt-dlp.exe");
+            string? inPath = FindExecutableInPath(YtDlpExe);
             if (!string.IsNullOrEmpty(inPath))
             {
                 return inPath;
             }
 
-            return "yt-dlp.exe";
+            return YtDlpExe;
         }
 
         public string ResolveFfmpegDirectory()
@@ -181,7 +185,7 @@ namespace DVVdownloader.Services
             {
                 try
                 {
-                    if (Directory.Exists(candidate) && File.Exists(Path.Combine(candidate, "ffmpeg.exe")))
+                    if (Directory.Exists(candidate) && File.Exists(Path.Combine(candidate, FfmpegExe)))
                     {
                         return Path.GetFullPath(candidate);
                     }
@@ -189,7 +193,7 @@ namespace DVVdownloader.Services
                 catch { }
             }
 
-            string? inPath = FindExecutableInPath("ffmpeg.exe");
+            string? inPath = FindExecutableInPath(FfmpegExe);
             if (!string.IsNullOrEmpty(inPath))
             {
                 return Path.GetDirectoryName(inPath) ?? string.Empty;
@@ -205,8 +209,8 @@ namespace DVVdownloader.Services
             ytDlpStatus = ytDlpOk ? Loc.Get("EngineAvailable") : Loc.Get("YtDlpMissing");
 
             string ffmpegDir = ResolveFfmpegDirectory();
-            bool ffmpegOk = (!string.IsNullOrEmpty(ffmpegDir) && File.Exists(Path.Combine(ffmpegDir, "ffmpeg.exe")))
-                || FindExecutableInPath("ffmpeg.exe") != null;
+            bool ffmpegOk = (!string.IsNullOrEmpty(ffmpegDir) && File.Exists(Path.Combine(ffmpegDir, FfmpegExe)))
+                || FindExecutableInPath(FfmpegExe) != null;
             ffmpegStatus = ffmpegOk ? Loc.Get("EngineAvailable") : Loc.Get("FfmpegMissing");
 
             return ytDlpOk;

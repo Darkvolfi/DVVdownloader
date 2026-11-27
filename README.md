@@ -5,7 +5,7 @@
 <h1 align="center">DVVdownloader</h1>
 
 <p align="center">
-  A free, open-source video and audio downloader for <b>Windows</b> and <b>Android</b>, powered by
+  A free, open-source video and audio downloader for <b>Windows</b>, <b>Linux</b> and <b>Android</b>, powered by
   <a href="https://github.com/yt-dlp/yt-dlp">yt-dlp</a> and <a href="https://ffmpeg.org">FFmpeg</a>.
 </p>
 
@@ -25,12 +25,12 @@
 
 ## Supported sites
 
-| Site | Windows | Android |
+| Site | Windows / Linux | Android |
 |---|---|---|
 | YouTube (videos, Shorts, `youtu.be` links) | ✅ | ✅ |
 | Pinterest (`pinterest.*`, `pin.it` links) | ✅ | ✅ |
 | Direct media links (`.mp4`, `.mp3`, …) | ✅ | ✅ |
-| Other sites supported by yt-dlp (Dailymotion, Twitch clips, SoundCloud, Bilibili, …) | ✅ | — |
+| Other sites supported by yt-dlp (Dailymotion, Twitch clips, SoundCloud, Bilibili, …) | ✅ | ✅ |
 
 Some sites (for example Vimeo, Reddit and Facebook) currently require a logged-in account and are not supported.
 
@@ -43,6 +43,15 @@ Get the latest build from the [Releases](../../releases) page.
 1. Download and extract the Windows archive.
 2. Keep the `tools` folder next to `DVVdownloader.exe` (it contains `yt-dlp.exe`, `ffmpeg.exe` and `ffprobe.exe`).
 3. Run `DVVdownloader.exe`. No installation or .NET runtime is needed.
+
+### Linux (x86_64)
+
+1. Download `DVVdownloader-<version>-x86_64.AppImage`.
+2. Make it executable: `chmod +x DVVdownloader-*.AppImage` (or tick *Allow executing file as program* in your file manager).
+3. Run it. yt-dlp and FFmpeg are bundled; nothing else needs to be installed.
+
+If it does not start, your system may be missing FUSE 2 (`libfuse2` on Ubuntu/Debian, `fuse2` on Arch).
+You can also run it without FUSE: `./DVVdownloader-*.AppImage --appimage-extract-and-run`.
 
 ### Android (8.0 or newer)
 
@@ -71,6 +80,21 @@ Requirements: Windows 10/11, [.NET 10 SDK](https://dotnet.microsoft.com/download
    ```bash
    dotnet test tests/DVVdownloader.Tests
    ```
+
+### Linux
+
+Requirements: [.NET 10 SDK](https://dotnet.microsoft.com/download), [appimagetool](https://github.com/AppImage/appimagetool).
+The Linux app (`src/linux`, Avalonia UI) shares the download engine, settings and translations with the Windows app.
+
+1. Put the Linux `yt-dlp`, `ffmpeg` and `ffprobe` binaries into `src/linux/tools/`
+   (see [tools/README.md](src/linux/tools/README.md)).
+2. On Linux (or WSL), from the repository root:
+
+   ```bash
+   sh src/linux/packaging/build-appimage.sh
+   ```
+
+The AppImage is written to `dist/linux/`.
 
 ### Android
 

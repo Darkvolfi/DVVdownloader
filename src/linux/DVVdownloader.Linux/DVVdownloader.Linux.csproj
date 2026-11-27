@@ -1,0 +1,40 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <OutputType>WinExe</OutputType>
+    <TargetFramework>net10.0</TargetFramework>
+    <Nullable>enable</Nullable>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <AssemblyName>DVVdownloader</AssemblyName>
+    <RootNamespace>DVVdownloader</RootNamespace>
+    <Version>1.3.3</Version>
+    <AvaloniaUseCompiledBindingsByDefault>false</AvaloniaUseCompiledBindingsByDefault>
+    <ApplicationIcon>..\..\windows\DVVdownloader\app.ico</ApplicationIcon>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <PackageReference Include="Avalonia" Version="11.3.23" />
+    <PackageReference Include="Avalonia.Desktop" Version="11.3.23" />
+    <PackageReference Include="Avalonia.Themes.Fluent" Version="11.3.23" />
+    <PackageReference Include="Avalonia.Fonts.Inter" Version="11.3.23" />
+  </ItemGroup>
+
+  <!-- Windows (WPF) sürümüyle ortak kod: motor, modeller, ayarlar, geçmiş, metinler -->
+  <PropertyGroup>
+    <SharedDir>..\..\windows\DVVdownloader\</SharedDir>
+  </PropertyGroup>
+  <ItemGroup>
+    <Compile Include="$(SharedDir)Models\*.cs" Link="Shared\Models\%(Filename)%(Extension)" />
+    <Compile Include="$(SharedDir)Common\ObservableObject.cs" Link="Shared\Common\ObservableObject.cs" />
+    <Compile Include="$(SharedDir)Common\RelayCommand.cs" Link="Shared\Common\RelayCommand.cs" />
+    <Compile Include="$(SharedDir)Common\AsyncRelayCommand.cs" Link="Shared\Common\AsyncRelayCommand.cs" />
+    <Compile Include="$(SharedDir)Services\YtDlpEngine.cs" Link="Shared\Services\YtDlpEngine.cs" />
+    <Compile Include="$(SharedDir)Services\PlatformDetector.cs" Link="Shared\Services\PlatformDetector.cs" />
+    <Compile Include="$(SharedDir)Services\SettingsService.cs" Link="Shared\Services\SettingsService.cs" />
+    <Compile Include="$(SharedDir)Services\HistoryService.cs" Link="Shared\Services\HistoryService.cs" />
+    <EmbeddedResource Include="$(SharedDir)Resources\Strings*.resx" Link="Resources\%(Filename)%(Extension)" />
+    <AvaloniaResource Include="$(SharedDir)Assets\logo.png" Link="Assets\logo.png" />
+    <AvaloniaResource Include="Assets\Fonts\NotoEmoji.ttf" />
+  </ItemGroup>
+
+</Project>

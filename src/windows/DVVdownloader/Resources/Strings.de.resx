@@ -127,4 +127,10 @@
   <data name="ClearHistoryConfirm" xml:space="preserve"><value>Möchtest du den Downloadverlauf wirklich löschen? (Deine heruntergeladenen Dateien werden nicht gelöscht.)</value></data>
   <data name="SupportTitle" xml:space="preserve"><value>Support &amp; Kontakt</value></data>
   <data name="SupportDesc" xml:space="preserve"><value>Fragen, Fehlermeldungen oder Urheberrechtsanliegen? Schreib uns:</value></data>
+  <data name="Yes" xml:space="preserve">
+    <value>Ja</value>
+  </data>
+  <data name="No" xml:space="preserve">
+    <value>Nein</value>
+  </data>
 </root>
